@@ -104,7 +104,7 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 let rounds=5,state='idle',timers=[],t0=0,results=[],falseStarts=0,lock=0,best=null,totSum=0,totCnt=0,shareText='';
 const API='https://f1-api.timur-holub.workers.dev';/* адрес сервера, например https://f1-api.имя.workers.dev */
 const APP_LINK='';/* прямая ссылка на апп, например https://t.me/бот/апп */
-let nick='Игрок',mine=[],tab='mine',photo='',dirty=false;
+let nick='Игрок',mine=[],tab='mine',photo='',dirty=false,lastSync='';
 try{
   best=parseFloat(localStorage.getItem('sr_best'))||null;
   totSum=parseFloat(localStorage.getItem('sr_sum'))||0;
@@ -212,7 +212,7 @@ $('more').addEventListener('click',()=>{
 function initData(){return (window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData)||''}
 function submitScore(ms){
   if(!API)return;
-  try{fetch(API+'/score',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':initData()},body:JSON.stringify({ms:ms,nick:nick,photo:photo})}).catch(()=>{})}catch(e){}
+  try{fetch(API+'/score',{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':initData()},body:JSON.stringify({ms:ms,nick:nick,photo:photo})}).then(r=>{lastSync='отправка: '+r.status}).catch(()=>{lastSync='отправка: нет связи'})}catch(e){}
 }
 function shareFull(){return shareText+((APP_LINK&&tgu&&tgu.id)?'\n'+APP_LINK+'?startapp='+tgu.id:'')}
 function safeSrc(v){return typeof v==='string'&&(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)||/^https:\/\//.test(v))?v:''}
@@ -249,7 +249,7 @@ function renderBoard(){
   fetch(API+'/top?scope='+want,{headers:{'X-Init-Data':initData()}}).then(r=>r.json()).then(rows=>{
     if(tab!==want)return;
     if(!Array.isArray(rows))throw 0;
-    note.textContent=rows.length?'':'Пока никого.';
+    note.textContent=rows.length?'':'Пока никого. ('+(initData()?(lastSync||'ещё ничего не отправлял'):'нет данных Телеграма, открой через бота')+')';
     rows.forEach((r,i)=>addRow(box,(i+1)+'. '+r.nick,r.ms+' мс',r.photo,r.nick));
   }).catch(()=>{if(tab===want)note.textContent='Не вышло загрузить таблицу.'});
 }
