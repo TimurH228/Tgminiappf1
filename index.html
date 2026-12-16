@@ -114,11 +114,11 @@ function start(){
 }
 function go(){
   setLights(0);
-  requestAnimationFrame(()=>{t0=performance.now();state='go';ui('РАУНД '+(results.length+1)+' ИЗ '+rounds,'ЖМИ!','','go')});
+  requestAnimationFrame(()=>{t0=performance.now();state='go';ui('РАУНД '+(results.length+1)+' ИЗ '+rounds,'','','go')});
 }
 function falseStart(){
   clearT();setLights(0);state='fs';falseStarts++;lock=performance.now()+500;
-  ui('РАУНД '+(results.length+1)+' ИЗ '+rounds,'ФАЛЬСТАРТ','Тапни, чтобы повторить раунд','bad');
+  ui('РАУНД '+(results.length+1)+' ИЗ '+rounds,'ФАЛЬСТАРТ','','bad');
   stats();
 }
 function finish(){
@@ -129,13 +129,13 @@ function finish(){
   if(n>=rounds){
     state='done';
     const avg=Math.round(mean(results)),r=L[rankIdx(avg)][0];
-    ui('ИТОГ МАТЧА · СРЕДНИЙ',avg+' мс','Уровень: '+r+'. Лучший раунд: '+Math.min(...results)+' мс. Тапни — новый матч','');
+    ui('ИТОГ МАТЧА · СРЕДНИЙ',avg+' мс','Уровень: '+r+'. Лучший раунд: '+Math.min(...results)+' мс. ','');
     mark(avg);
     shareText='Матч (раундов: '+rounds+'): средний '+avg+' мс, уровень '+r+' 🏁 Слабо быстрее?';
   }else{
     state='over';
     const r=L[rankIdx(ms)][0];
-    ui('РАУНД '+n+' ИЗ '+rounds,ms+' мс','Уровень: '+r+'. Тапни — следующий раунд','');
+    ui('РАУНД '+n+' ИЗ '+rounds,ms+' мс','Уровень: '+r+'. ','');
     mark(ms);
     shareText='Моя реакция на старте: '+ms+' мс, уровень '+r+' 🏁 Слабо быстрее?';
   }
